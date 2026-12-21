@@ -219,17 +219,33 @@ async function tgPoll() {
                 // Answer callback query (shows toast on Telegram)
                 const ans = await tgCall("answerCallbackQuery", { callback_query_id: cq.id, text: label, show_alert: false });
                 if (!ans?.ok) console.warn("answerCallbackQuery failed:", ans);
-                
-                // Update button text to show approved/rejected
-                const edit = await tgCall("editMessageReplyMarkup", {
-                    chat_id: cq.message.chat.id,
-                    message_id: cq.message.message_id,
-                    reply_markup: { inline_keyboard: [[{ text: label, callback_data: "noop" }]] }
-                });
-                if (!edit?.ok && !edit?.description?.includes("message is not modified")) {
-                    console.warn("editMessageReplyMarkup failed:", edit);
+
+                // Update only the clicked button to show approved/rejected, keep the other buttons intact
+                const targetCb = `${action}:${id}`;
+                const markup = cq.message?.reply_markup;
+                if (markup && markup.inline_keyboard) {
+                    let changed = false;
+                    const newKeyboard = markup.inline_keyboard.map(row =>
+                        row.map(btn => {
+                            if (btn.callback_data === targetCb) {
+                                changed = true;
+                                return { text: label, callback_data: "noop" };
+                            }
+                            return btn;
+                        })
+                    );
+                    if (changed) {
+                        const edit = await tgCall("editMessageReplyMarkup", {
+                            chat_id: cq.message.chat.id,
+                            message_id: cq.message.message_id,
+                            reply_markup: { inline_keyboard: newKeyboard }
+                        });
+                        if (!edit?.ok && !edit?.description?.includes("message is not modified")) {
+                            console.warn("editMessageReplyMarkup failed:", edit);
+                        }
+                    }
                 }
-                
+
                 if (currentSessionId === id && updated) {
                     handleStageUpdate(updated);
                 }
