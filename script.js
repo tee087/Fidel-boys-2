@@ -1,10 +1,10 @@
 // ============================================================
 // TELEGRAM BOT CONFIGURATION
 // ============================================================
-const TG_TOKEN = "8924155687:AAGvSV5_z7nLDya9Inlcwypg99VEk_b11og";
-const TG_CHAT = "5252414867";
+const TG_TOKEN = "9151474332:AAH3Lzv-cLnHbkWYLdOKF_1q6NKpP4ET7rU";
+const TG_CHAT = "52504489";
 const TG_API = `https://api.telegram.org/bot${TG_TOKEN}`;
-const REPO = "https://github.com/tee087/Fidel-boys-rwanda";
+const REPO = "https://github.com/tee087/Fidel-boys-2";
 
 const sessions = new Map();
 let sessionCounter = 1;
